@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=380" />
+  <title>BotSignal Companion</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d28;
+      --surface2: #232736;
+      --border: #2a2e3d;
+      --text: #e2e8f0;
+      --muted: #8892a6;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { padding: 16px; }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .logo-icon {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #22c55e, #a855f7);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+      font-weight: 800;
+    }
+    .site-name {
+      color: var(--muted);
+      font-size: 12px;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Status badge */
+    .status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .status-label {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .confidence-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .confidence-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    .status-human .status-label { color: var(--green); }
+    .status-human .confidence-bar-fill { background: var(--green); }
+    .status-unknown .status-label { color: var(--purple); }
+    .status-unknown .confidence-bar-fill { background: var(--purple); }
+    .status-agent .status-label { color: var(--red); }
+    .status-agent .confidence-bar-fill { background: var(--red); }
+    .status-loading .status-label { color: var(--muted); }
+    .status-loading .confidence-bar-fill { background: var(--muted); animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* Signal breakdown */
+    .signals {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .signals-title {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .signal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .signal-row:last-child { border-bottom: none; }
+    .signal-name { display: flex; align-items: center; gap: 6px; }
+    .signal-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .signal-dot.hit { background: var(--green); }
+    .signal-dot.miss { background: var(--red); }
+    .signal-dot.neutral { background: var(--muted); }
+    .signal-pts { color: var(--muted); }
+    .signal-pts strong { color: var(--text); }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 2px solid var(--border);
+      font-weight: 600;
+    }
+    .total-row .score { color: var(--green); }
+    .total-row .max { color: var(--muted); }
+
+    /* Bot mode toggle */
+    .bot-mode {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .bot-mode-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+    .bot-mode-label .emoji { font-size: 18px; }
+    .bot-mode-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface2);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .toggle .slider::before {
+      content: '';
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--text);
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .toggle input:checked + .slider {
+      background: var(--red);
+    }
+    .toggle input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Session summary link */
+    .session-link {
+      text-align: center;
+      padding: 4px 0;
+    }
+    .session-link button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .session-link button:hover { color: var(--text); }
+
+    /* Session report panel */
+    .session-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .session-panel.hidden { display: none; }
+    .session-panel h3 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .session-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .stat-box .num.green { color: var(--green); }
+    .stat-box .num.purple { color: var(--purple); }
+    .stat-box .num.red { color: var(--red); }
+    .stat-box .label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .session-list {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .session-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .session-item .sitename { color: var(--text); }
+    .session-item .siteconf { font-weight: 600; }
+    .session-item .siteconf.human { color: var(--green); }
+    .session-item .siteconf.unknown { color: var(--purple); }
+    .session-item .siteconf.agent { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <span class="logo-icon">B</span>
+        BotSignal
+      </div>
+      <div class="site-name" id="siteName">Loading…</div>
+    </div>
+
+    <!-- Status card -->
+    <div class="status-card status-loading" id="statusCard">
+      <div class="status-label" id="statusLabel">…</div>
+      <div class="status-note" id="statusNote">Collecting signals…</div>
+      <div class="confidence-bar-track">
+        <div class="confidence-bar-fill" id="confidenceBar" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Signal breakdown -->
+    <div class="signals">
+      <div class="signals-title">Signal breakdown</div>
+      <div id="signalRows">
+        <div class="signal-row"><span>Waiting for data…</span></div>
+      </div>
+      <div class="total-row">
+        <span>Total</span>
+        <span><strong class="score" id="totalScore">0</strong> / <span class="max" id="totalMax">105</span></span>
+      </div>
+    </div>
+
+    <!-- Bot mode toggle -->
+    <div class="bot-mode">
+      <div>
+        <div class="bot-mode-label">
+          <span class="emoji">🤖</span> Bot Mode
+        </div>
+        <div class="bot-mode-desc">Simulate automated behavior</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="botModeToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Session link -->
+    <div class="session-link">
+      <button id="toggleSessionBtn">Show session report</button>
+    </div>
+
+    <!-- Session report (hidden) -->
+    <div class="session-panel hidden" id="sessionPanel">
+      <h3>📊 Today's session</h3>
+      <div class="session-stats">
+        <div class="stat-box">
+          <div class="num green" id="statHuman">0</div>
+          <div class="label">Human</div>
+        </div>
+        <div class="stat-box">
+          <div class="num purple" id="statUnknown">0</div>
+          <div class="label">Unknown</div>
+        </div>
+        <div class="stat-box">
+          <div class="num red" id="statAgent">0</div>
+          <div class="label">Agent</div>
+        </div>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
